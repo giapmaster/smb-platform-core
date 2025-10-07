@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.giaphd.core.smb</groupId>
+        <artifactId>smb-platform</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+
+    <artifactId>smb-server</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-module-system-server</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-module-infra-server</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- Member Center -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-member-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- Data report -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-report-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+        <!-- Workflow -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-bpm-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+        <!-- Payment service -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-pay-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- WeChat public account module -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-mp-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- Mall related modules-->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-product-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-promotion-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-trade-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-statistics-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- CRM related modules -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-crm-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- ERP -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-erp-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- AI  -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-ai-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <!-- IoT -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-module-iot-server</artifactId>-->
+<!--            <version>${revision}</version>-->
+<!--        </dependency>-->
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Protection -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-protection</artifactId>
+        </dependency>
+
+        <!-- Registry -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Config  -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- RPC -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-rpc</artifactId>
+            <!-- ç›®çš„ï¼šsmb-server å•ä½“å¯åŠ¨ï¼Œç¦ç”¨ openfeign -->
+            <exclusions>
+                <exclusion>
+                    <groupId>org.springframework.cloud</groupId>
+                    <artifactId>spring-cloud-starter-openfeign</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- æ‰“åŒ… -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
+
+

@@ -1,0 +1,187 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.giaphd.core.smb</groupId>
+        <artifactId>smb-module-system</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>smb-module-system-server</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>
+        The system module aggregates common business capabilities that power the core business domains, such as users, departments, permissions, and data dictionaries.
+    </description>
+
+    <dependencies>
+        <!-- Spring Cloud foundation -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-env</artifactId>
+        </dependency>
+
+        <!-- Service dependencies -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-module-system-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-module-infra-api</artifactId>
+            <version>${revision}</version>
+        </dependency>
+
+        <!-- Business components -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-biz-data-permission</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-biz-tenant</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-biz-ip</artifactId>
+        </dependency>
+
+        <!-- Web stack -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-security</artifactId>
+        </dependency>
+
+        <!-- Database access -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-redis</artifactId>
+        </dependency>
+
+        <!-- RPC stack -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-rpc</artifactId>
+        </dependency>
+
+        <!-- Registry center -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- Configuration center -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-config</artifactId>
+        </dependency>
+
+        <!-- Scheduled jobs -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-job</artifactId>
+        </dependency>
+
+        <!-- Message queue -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-mq</artifactId>
+        </dependency>
+
+        <!-- Service protection TODO (temporarily disabled) -->
+<!--        <dependency>-->
+<!--            <groupId>com.giaphd.core.smb</groupId>-->
+<!--            <artifactId>smb-spring-boot-starter-protection</artifactId>-->
+<!--        </dependency>-->
+
+        <!-- Testing utilities -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- Tooling -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-excel</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <!-- Observability -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-monitor</artifactId>
+        </dependency>
+
+        <!-- Third-party cloud services -->
+        <dependency>
+            <groupId>me.zhyd.oauth</groupId>
+            <artifactId>JustAuth</artifactId> <!-- Social login integrations such as personal WeChat or corporate WeChat -->
+        </dependency>
+        <dependency>
+            <groupId>com.xkcoding.justauth</groupId>
+            <artifactId>justauth-spring-boot-starter</artifactId>
+            <exclusions>
+                <!-- Remove to avoid conflicts with the project's hutool-all dependency -->
+                <exclusion>
+                    <groupId>cn.hutool</groupId>
+                    <artifactId>hutool-core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-mp-spring-boot-starter</artifactId> <!-- WeChat login (official account) -->
+        </dependency>
+        <dependency>
+            <groupId>com.github.binarywang</groupId>
+            <artifactId>wx-java-miniapp-spring-boot-starter</artifactId>  <!-- WeChat login (mini program) -->
+        </dependency>
+
+        <dependency>
+            <groupId>com.anji-plus</groupId>
+            <artifactId>captcha-spring-boot-starter</artifactId> <!-- Captcha, typically used for login -->
+        </dependency>
+
+        <dependency>
+            <groupId>org.dromara.hutool</groupId>
+            <artifactId>hutool-extra</artifactId> <!-- Email utilities -->
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <!-- Set the packaged jar name -->
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <!-- Packaging -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <version>${spring.boot.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal> <!-- Repackage dependencies into the final jar -->
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

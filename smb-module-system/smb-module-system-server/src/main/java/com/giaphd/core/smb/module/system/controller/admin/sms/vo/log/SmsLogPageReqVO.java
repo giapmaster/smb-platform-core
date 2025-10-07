@@ -1,0 +1,45 @@
+package com.giaphd.core.smb.module.system.controller.admin.sms.vo.log;
+
+import static com.giaphd.core.smb.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
+
+import java.time.LocalDateTime;
+
+import org.springframework.format.annotation.DateTimeFormat;
+
+import com.giaphd.core.smb.framework.common.pojo.PageParam;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
+@Schema(description = "Management backend - SMS log pagination Request VO")
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
+public class SmsLogPageReqVO extends PageParam {
+
+    @Schema(description = "SMS channel number", example = "10")
+    private Long channelId;
+
+    @Schema(description = "Template number", example = "20")
+    private Long templateId;
+
+    @Schema(description = "Phone number", example = "15601691300")
+    private String mobile;
+
+    @Schema(description = "Send status, see SmsSendStatusEnum Enumeration class", example = "1")
+    private Integer sendStatus;
+
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    @Schema(description = "Send time")
+    private LocalDateTime[] sendTime;
+
+    @Schema(description = "Receive status, see SmsReceiveStatusEnum Enumeration class", example = "0")
+    private Integer receiveStatus;
+
+    @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
+    @Schema(description = "Receive time")
+    private LocalDateTime[] receiveTime;
+
+}

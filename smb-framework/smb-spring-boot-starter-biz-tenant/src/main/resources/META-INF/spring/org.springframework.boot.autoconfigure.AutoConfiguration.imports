@@ -1,0 +1,4 @@
+﻿com.giaphd.core.smb.framework.tenant.config.SmbTenantRpcAutoConfiguration
+com.giaphd.core.smb.framework.tenant.config.SmbTenantAutoConfiguration
+
+

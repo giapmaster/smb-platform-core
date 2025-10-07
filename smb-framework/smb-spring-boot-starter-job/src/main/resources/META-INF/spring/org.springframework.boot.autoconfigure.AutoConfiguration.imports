@@ -1,0 +1,2 @@
+﻿com.giaphd.core.smb.framework.quartz.config.SmbXxlJobAutoConfiguration
+com.giaphd.core.smb.framework.quartz.config.SmbAsyncAutoConfiguration

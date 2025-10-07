@@ -1,0 +1,4 @@
+﻿com.giaphd.core.smb.framework.env.config.SmbEnvWebAutoConfiguration
+com.giaphd.core.smb.framework.env.config.SmbEnvRpcAutoConfiguration
+
+

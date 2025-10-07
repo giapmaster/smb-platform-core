@@ -1,0 +1,158 @@
+﻿--- #################### Registry and configuration center settings ####################
+
+spring:
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos server address
+      username: # Nacos username
+      password: # Nacos password
+      discovery: # Configuration center settings
+        namespace: dev # Namespace (using the dev environment)
+        group: DEFAULT_GROUP # Nacos configuration group (defaults to DEFAULT_GROUP)
+        metadata:
+          version: 1.0.0 # Service instance version for gray releases
+      config: # Registry settings
+        namespace: dev # Namespace (using the dev environment)
+        group: DEFAULT_GROUP # Nacos configuration group (defaults to DEFAULT_GROUP)
+
+--- #################### Database settings ####################
+spring:
+
+  # Datasource settings
+  autoconfigure:
+    exclude:
+  datasource:
+    druid: # Druid monitoring settings
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # Whitelist; leave blank to allow any host
+        url-pattern: /druid/*
+        login-username: # Management console username and password
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # Record slow SQL
+          slow-sql-millis: 100 # Slow SQL threshold in milliseconds
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # Multiple datasource settings
+      druid: # Druid connection pool settings
+        initial-size: 1 # Initial connections
+        min-idle: 1 # Minimum pool size
+        max-active: 20 # Maximum pool size
+        max-wait: 60000 # Connection wait timeout in milliseconds (1 minute)
+        time-between-eviction-runs-millis: 60000 # Interval in milliseconds between idle connection validation (1 minute)
+        min-evictable-idle-time-millis: 600000 # Minimum idle lifetime in milliseconds (10 minutes)
+        max-evictable-idle-time-millis: 1800000 # Maximum idle lifetime in milliseconds (30 minutes)
+        validation-query: SELECT 1 FROM DUAL # Connection validation query
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+        pool-prepared-statements: true # Enable PreparedStatement cache
+        max-pool-prepared-statement-per-connection-size: 20 # PreparedStatements cached per connection
+      primary: master
+      datasource:
+        master:
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # Example configuration for MySQL Connector/J 8.x
+          #          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=true&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true # Example configuration for MySQL Connector/J 5.x
+          #          url: jdbc:postgresql://127.0.0.1:5432/ruoyi-vue-pro # Example configuration for PostgreSQL
+          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Example configuration for Oracle
+          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=ruoyi-vue-pro # Example configuration for SQL Server
+          #          url: jdbc:dm://10.211.55.4:5236?schema=RUOYI_VUE_PRO # Example configuration for DM
+          username: root # Username
+          password: 123456 # Password
+        #          username: sa # Example configuration for SQL Server
+        #          password: JSm:g(*%lU4ZAkz06cd52KqT3)i1?H7W # Example configuration for SQL Server
+        #          username: SYSDBA # Example configuration for DM
+        #          password: SYSDBA # Example configuration for DM
+        slave: # Simulated replica, adjust as needed
+          lazy: true # Lazy initialization to speed up startup
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
+          username: root # Username
+          password: 123456 # Password
+
+  # Redis settings; the Redisson defaults are usually sufficient
+  data:
+    redis:
+      host: 127.0.0.1 # Host
+      port: 6379 # Port
+      database: 0 # Database index
+#      password: 123456 # Password (enable in production)
+
+--- #################### Message queue settings ####################
+
+# RocketMQ settings, mapped to RocketMQProperties
+rocketmq:
+  name-server: 127.0.0.1:9876 # RocketMQ NameServer
+
+spring:
+  # RabbitMQ settings, mapped to RabbitProperties
+  rabbitmq:
+    host: 127.0.0.1 # RabbitMQ host
+    port: 5672 # RabbitMQ port
+    username: guest # RabbitMQ username
+    password: guest # RabbitMQ password
+  # Kafka settings, mapped to KafkaProperties
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092 # Kafka broker list (comma-separated)
+
+--- #################### Scheduled task settings ####################
+xxl:
+  job:
+    enabled: false # Disable the scheduling center (default is true)
+    admin:
+      addresses: http://127.0.0.1:9090/xxl-job-admin # URL of the scheduling center
+
+--- #################### Service reliability settings ####################
+
+# Lock4j settings
+lock4j:
+  acquire-timeout: 3000 # Distributed lock acquisition timeout in milliseconds (default 3000)
+  expire: 30000 # Distributed lock expiration in milliseconds (default 30,000)
+
+--- #################### Monitoring settings ####################
+
+# Actuator endpoint settings
+management:
+  endpoints:
+    web:
+      base-path: /actuator # Base path for Actuator APIs (default /actuator)
+      exposure:
+        include: '*' # Expose all endpoints (default exposes only health and info)
+
+# Spring Boot Admin settings
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin client settings
+      client:
+        instance:
+          service-host-type: IP # Prefer IP when registering instances [IP, HOST_NAME, CANONICAL_HOST_NAME]
+      # Spring Boot Admin server settings
+      context-path: /admin # Spring Boot Admin server context path
+
+# Logging configuration
+logging:
+  level:
+    # Enable logging for custom MyBatis mappers
+    com.giaphd.core.smb.module.infra.dal.mysql: debug
+    com.giaphd.core.smb.module.infra.dal.mysql.logger.ApiErrorLogMapper: INFO # Set ApiErrorLogMapper to INFO to avoid duplicate logs with GlobalExceptionHandler
+    com.giaphd.core.smb.module.infra.dal.mysql.file.FileConfigMapper: INFO # Set FileConfigMapper to INFO
+    org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR # TODO: Temporarily mute incorrect WARN logs in Spring Boot 3.x
+
+--- #################### Platform-specific settings ####################
+
+# Smb platform custom settings for this project
+smb:
+  env: # Multi-environment settings
+    tag: ${HOSTNAME}
+  security:
+    mock-enable: true
+  access-log: # Access log settings
+    enable: true # Enable access logging
+

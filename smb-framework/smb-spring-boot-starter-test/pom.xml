@@ -1,0 +1,61 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.giaphd.core.smb</groupId>
+        <artifactId>smb-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>smb-spring-boot-starter-test</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>Test components, used for unit testing and integration testing</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-common</artifactId>
+        </dependency>
+
+        <!-- Database related dependencies -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-mybatis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-redis</artifactId>
+        </dependency>
+
+        <!-- Test related dependencies -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.h2database</groupId> <!-- Unit tests use H2 as the database -->
+            <artifactId>h2</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>com.github.fppt</groupId> <!-- Unit tests use an embedded Redis database -->
+            <artifactId>jedis-mock</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>uk.co.jemos.podam</groupId> <!-- Unit tests randomly generate POJO classes -->
+            <artifactId>podam</artifactId>
+        </dependency>
+    </dependencies>
+</project>
+
+

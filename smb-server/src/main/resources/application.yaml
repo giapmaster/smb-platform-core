@@ -1,0 +1,375 @@
+spring:
+  application:
+    name: smb-server
+
+  profiles:
+    active: local
+
+  main:
+    allow-circular-references: true # Allow circular dependencies, unavoidable due to three-tier architecture.
+#    allow-bean-definition-overriding: false # Allow Bean overriding, e.g. services like Feign may have duplicate definitions
+
+  # Servlet 
+  servlet:
+    # File upload configuration
+    multipart:
+      max-file-size: 16MB # Single file size limit
+      max-request-size: 32MB # Total upload size limit
+
+  # Jackson Config
+  jackson:
+    serialization:
+      write-dates-as-timestamps: true # Set Date format to use timestamps
+      write-date-timestamps-as-nanoseconds: false # Don't use nanoseconds format. E.g., use 1611460870401 instead of 1611460870.401
+      write-durations-as-timestamps: true # Set Duration format to use timestamps
+      fail-on-empty-beans: false # Allow serialization of beans without properties
+
+  # Cache Config
+  cache:
+    type: REDIS
+    redis:
+      time-to-live: 1h # Set expiration time to 1 hour
+
+server:
+  servlet:
+    encoding:
+      enabled: true
+      charset: UTF-8 # Must set UTF-8 to avoid garbled output for WebFlux streaming responses (e.g. AI scenarios)
+      force: true
+
+--- #################### Spring Cloud Config ####################
+
+spring:
+  cloud:
+    nacos:
+      discovery:
+        enabled: false # Disable Nacos service discovery
+      config:
+        enabled: false # Disable Nacos config center
+#    openfeign:
+#      lazy-attributes-resolution: true
+#      client:
+#        refresh-enabled: false
+
+--- #################### 接口文档配置 ####################
+
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui
+  default-flat-param-object: true # See https://doc.xiaominfo.com/docs/faq/v4/knife4j-parameterobject-flat-param documentation
+
+knife4j:
+  enable: true
+  setting:
+    language: en_US
+
+# Workflow Flowable Config
+flowable:
+  # 1. false: default. On startup, Flowable compares saved DB table versions and throws if mismatched
+  # 2. true: updates all DB tables on startup; if table exists, no action; otherwise creates it
+  # 3. create_drop: create tables on startup, drop on shutdown
+  # 4. drop_create: drop old tables, then create new ones on startup
+  database-schema-update: true # Set to false to initialize via https://github.com/flowable/flowable-sql
+  db-history-used: true # flowable6 default true to generate history tables, no manual setting required
+  check-process-definitions: false # Set to false to disable automatic deployment of BPMN XML from /resources/processes
+  history-level: audit # full: highest history level, stores all process details including node parameters
+
+# MyBatis Plus Config
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true # Although default is true, explicitly specify it.
+  global-config:
+    db-config:
+      id-type: NONE # "Smart" mode automatically adapts to AUTO and INPUT modes based on the IdTypeEnvironmentPostProcessor + data source type.
+#      id-type: AUTO # Auto-increment ID, suitable for databases that directly auto-increment, such as MySQL
+#      id-type: INPUT # User input ID, suitable for Oracle, PostgreSQL, Kingbase, DB2, H2 database
+#      id-type: ASSIGN_ID # Assign IDs using the snowflake algorithm by default. Note that for Oracle, PostgreSQL, Kingbase, DB2, and H2 databases, you need to remove the @KeySequence annotation on the entity class.
+      logic-delete-value: 1 # Logical deleted value (default is 1)
+      logic-not-delete-value: 0 # Logical undeleted value (default is 0)
+    banner: false # Disable console banner printing
+  type-aliases-package: ${smb.info.base-package}.module.*.dal.dataobject
+  encryptor:
+    password: XDV71a+xqStEA3WH # Encryption key, can be generated at https://www.imaegoo.com/2020/aes-key-generator/
+
+mybatis-plus-join:
+  banner: false # Whether to print mybatis plus join banner, default is true
+  sub-table-logic: true # Enable logical deletion of secondary tables globally, default is true. After it is disabled, the associated query will not add logical deletion of secondary tables.
+  ms-cache: true # Interceptor MappedStatement cache, default true
+  table-alias: t # Table alias (default t)
+  logic-del-type: on # The position of the logical deletion condition of the secondary table, supports WHERE and ON, and the default is ON
+
+# Spring Data Redis Config
+spring:
+  data:
+    redis:
+      repositories:
+        enabled: false # Project doesn't use Spring Data Redis Repository; disable to ensure faster startup
+
+# VO conversion (data translation) related
+easy-trans:
+  is-enable-global: false # [Default disabled, high performance impact] Enable global translation (intercepts all SpringMVC ResponseBody for automatic translation). Disable for high performance needs or use @IgnoreTrans to exclude an API
+
+--- #################### Job Configuration ####################
+
+xxl:
+  job:
+    executor:
+      appname: ${spring.application.name} # Executor AppName
+      logpath: ${user.home}/logs/xxl-job/${spring.application.name} # Disk path for executor runtime logs
+    accessToken: default_token # Executor communication TOKEN
+
+--- #################### Verification code configuration ####################
+
+aj:
+  captcha:
+    jigsaw: classpath:images/jigsaw # Slide captcha background image path, default used if not set; use classpath: for resource path
+    pic-click: classpath:images/pic-click # Click captcha background image path, default used if not set; use classpath: for resource path
+    cache-type: redis # Cache type: local/redis...
+    cache-number: 1000 # Local cache threshold; clear cache when reached
+    timing-clear: 180 # Local scheduled cache cleanup interval (seconds); 0 means disabled
+    type: blockPuzzle # Captcha type. Defaults to instantiate all three: blockPuzzle (sliding), clickWord (text click), pictureWord (text input)
+    water-mark: SMB # Bottom-right watermark text; use https://tool.chinaz.com/tools/unicode.aspx to convert Chinese to Unicode if needed
+    interference-options: 0 # Sliding interference options (0/1/2)
+    req-frequency-limit-enable: false # Enable per-minute API request frequency limit true|false
+    req-get-lock-limit: 5 # Lock GET endpoint after 5 failed verifications
+    req-get-lock-seconds: 10 # Lock duration after verification failure (seconds)
+    req-get-minute-limit: 30 # GET endpoint request limit per minute
+    req-check-minute-limit: 60 # CHECK endpoint request limit per minute
+    req-verify-minute-limit: 60 # VERIFY endpoint request limit per minute
+
+--- #################### 消息队列相关 ####################
+
+# rocketmq Config, RocketMQProperties Config
+rocketmq:
+  # Producer Config
+  producer:
+    group: ${spring.application.name}_PRODUCER # Producer group name
+
+spring:
+  # Kafka Config, KafkaProperties Config
+  kafka:
+    # Kafka Producer Config
+    producer:
+      acks: 1 # 0=no acknowledgment. 1=leader acknowledges. all=all leaders and followers acknowledge.
+      retries: 3 # Number of retries when sending fails
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer # Message value serializer
+    # Kafka Consumer Config
+    consumer:
+      auto-offset-reset: earliest # Set consumer group's initial offset to earliest. See https://blog.csdn.net/lishuangzhe7047/article/details/74530417 for details
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: '*'
+    # Kafka Consumer Listener 监听器配置
+    listener:
+      missing-topics-fatal: false # By default, missing topics cause an error. Set to false to prevent errors
+
+--- #################### AI Config ####################
+
+spring:
+  ai:
+    vectorstore: # Vector storage
+      redis:
+        initialize-schema: true
+        index-name: knowledge_index # Redis vector index name used for storing and retrieving vectors
+        prefix: "knowledge_segment:" # Redis key prefix for stored vectors; each document is stored as a hash
+      qdrant:
+        initialize-schema: true
+        collection-name: knowledge_segment # Qdrant collection name for vectors
+        host: 127.0.0.1
+        port: 6334
+      milvus:
+        initialize-schema: true
+        database-name: default # Milvus database name
+        collection-name: knowledge_segment # Milvus collection name for vectors
+        client:
+          host: 127.0.0.1
+          port: 19530
+    qianfan: # Qianfan (Wenxin Yiyan)
+      api-key: x0cuLZ7XsaTCU08vuJWO87Lg
+      secret-key: R9mYF9dl9KASgi5RUq0FQt3wRisSnOcK
+    zhipuai: # Zhipu AI
+      api-key: 32f84543e54eee31f8d56b2bd6020573.3vh9idLJZ2ZhxDEs
+    openai: # OpenAI (official)
+      api-key: sk-aN6nWn3fILjrgLFT0fC4Aa60B72e4253826c77B29dC94f17
+      base-url: https://api.gptsapi.net
+    azure: # OpenAI (Microsoft Azure)
+      openai:
+        endpoint: https://eastusprejade.openai.azure.com
+    anthropic: # Anthropic (Claude)
+      api-key: sk-muubv7cXeLw0Etgs743f365cD5Ea44429946Fa7e672d8942
+    ollama:
+      base-url: http://127.0.0.1:11434
+      chat:
+        model: llama3
+    stabilityai:
+      api-key: sk-e53UqbboF8QJCscYvzJscJxJXoFcFg4iJjl1oqgE7baJETmx
+    dashscope: # 通义千问
+      api-key: sk-47aa124781be4bfb95244cc62f6xxxx
+    minimax: # Minimax：https://www.minimaxi.com/
+      api-key: xxxx
+    moonshot: # 月之暗灭（KIMI）
+      api-key: sk-abc
+    deepseek: # DeepSeek
+      api-key: sk-e94db327cc7d457d99a8de8810fc6b12
+      chat:
+        options:
+          model: deepseek-chat
+    model:
+      rerank: false # Whether to enable Dashscope (Tongyi QW) Rerank model; enable by providing dashscope config
+    mcp:
+      server:
+        enabled: false
+        name: smb-mcp-server
+        version: 1.0.0
+        instructions: An example MCP service
+        sse-endpoint: /sse
+      client:
+        enabled: false
+        name: mcp
+        sse:
+          connections:
+            filesystem:
+              url: http://127.0.0.1:8089
+              sse-endpoint: /sse
+
+smb:
+  ai:
+    gemini: # Google Gemini
+      enable: true
+      api-key: AIzaSyAVoBxgoFvvte820vEQMma2LKBnC98bqMQ
+      model: gemini-2.5-flash
+    doubao: # Doubao (ByteDance)
+      enable: true
+      api-key: 5c1b5747-26d2-4ebd-a4e0-dd0e8d8b4272
+      model: doubao-1-5-lite-32k-250115
+    hunyuan: # Hunyuan (Tencent)
+      enable: true
+      api-key: sk-abc
+      model: hunyuan-turbo
+    siliconflow: # SiliconFlow
+      enable: true
+      api-key: sk-epsakfenqnyzoxhmbucsxlhkdqlcbnimslqoivkshalvdozz
+      model: deepseek-ai/DeepSeek-R1-Distill-Qwen-7B
+    xinghuo: # Xinghuo (iFlytek Spark)
+      enable: true
+      appKey: 75b161ed2aef4719b275d6e7f2a4d4cd
+      secretKey: YWYxYWI2MTA4ODI2NGZlYTQyNjAzZTcz
+      model: x1
+    baichuan: # Baichuan AI
+      enable: true
+      api-key: sk-abc
+      model: Baichuan4-Turbo
+    midjourney:
+      enable: true
+  #    base-url: https://api.holdai.top/mj-relax/mj
+      base-url: https://api.holdai.top/mj
+      api-key: sk-dZEPiVaNcT3FHhef51996bAa0bC74806BeAb620dA5Da10Bf
+      notify-url: http://java.nat300.top/admin-api/ai/image/midjourney/notify
+    suno:
+      enable: true
+  #    base-url: https://suno-55ishh05u-status2xxs-projects.vercel.app
+      base-url: http://127.0.0.1:3001
+    web-search:
+      enable: true
+      api-key: sk-40500e52840f4d24b956d0b1d80d9abe
+
+--- #################### SMB Configuration ####################
+
+smb:
+  info:
+    version: 1.0.0
+    base-package: com.giaphd.core.smb
+  web:
+    admin-ui:
+      url: http://dashboard.smb.giaphd.com # Admin backend UI URL
+  xss:
+    enable: false
+    exclude-urls: # The following two URLs are for demonstration; safe to remove
+      - ${spring.boot.admin.context-path}/** # Exclude Spring Boot Admin requests from XSS handling
+      - ${management.endpoints.web.base-path}/** # Exclude Actuator requests from XSS handling
+  security:
+    permit-all_urls:
+      - /admin-api/mp/open/** # 微信公众号开放平台，微信回调接口，不需要登录
+  api-encrypt:
+    enable: true # Enable API encryption
+    algorithm: AES # Encryption algorithm, supports AES, RSA, etc.
+    request-key: 52549111389893486934626385991395 # [AES] Request encryption key; must be 16/24/32 bytes
+    response-key: 96103715984234343991809655248883 # [AES] Response encryption key; must be 16/24/32 bytes
+  #    request-key: MIICdwIBADANBgkqhkiG9w0BAQEFAASCAmEwggJdAgEAAoGBAKWzasimcZ1icsWDPVdTXcZs1DkOWjI+m9bTQU8aOqflnomkr6QO1WWeSHBHzuJGsTlV/ZY2pFfq/NstKC94hBjx7yioYJvzb2bKN/Uy4j5nM3iCF//u0RiFkkY8j0Bt/EWoFTOb6RHf8cHIAjbYYtP3pYzbpCIwryfe0g//KIuzAgMBAAECgYADDjZrYcpZjR2xr7RbXmGtzYbyUGXwZEAqa3XaWBD51J2iSyOkAlQEDjGmxGQ3vvb4qDHHadWI+3/TKNeDXJUO+xTVJrnismK5BsHyC6dfxlIK/5BAuknryTca/3UoA1yomS9ZlF3Q0wcecaDoEnSmZEaTrp9T3itPAz4KnGjv5QJBAN5mNcfu6iJ5ktNvEdzqcxkKwbXb9Nq1SLnmTvt+d5TPX7eQ9fCwtOfVu5iBLhhZzb5PJ7pSN3Zt6rl5/jPOGv0CQQC+vETX9oe1wbxZSv6/RBGy0Xow6GndbJwvd89PcAJ2h+OJXWtg/rRHB3t9EQm7iis0XbZTapj19E4U6l8EibhvAkEA1CvYpRwmHKu1SqdM+GBnW/2qHlBwwXJvpoK02TOm674HR/4w0+YRQJfkd7LOAgcyxJuJgDTNmtt0MmzS+iNoFQJAMVSUIZ77XoDq69U/qcw7H5qaFcgmiUQr6QL9tTftCyb+LGri+MUnby96OtCLSdvkbLjIDS8GvKYhA7vSM2RDNQJBAKGyVVnFFIrbK3yuwW71yvxQEGoGxlgvZSezZ4vGgqTxrr9HvAtvWLwR6rpe6ybR/x8uUtoW7NRBWgpiIFwjvY4= # 【RSA 案例】请求解密的私钥
+  #    response-key: MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDh/CHyBcS/zEfVyINVA7+c9Xxl0CPdxPMK1OIjxaLy/7BLfbkoEpI8onQtjuzfpuxCraDem9bu3BMF0pMH95HytI3Vi0kGjaV+WLIalwgc2w37oA2sbsmKzQOP7SDLO5s2QJNAD7kVwd+Q5rqaLu2MO0xVv+0IUJhn83hClC0L5wIDAQAB # 【RSA 案例】响应加密的公钥
+  websocket:
+    enable: true # WebSocket enable switch
+    path: /infra/ws # WebSocket path
+    sender-type: local # Message sender type: local, redis, rocketmq, kafka, rabbitmq
+    sender-rocketmq:
+      topic: ${spring.application.name}-websocket # RocketMQ topic for WebSocket messages
+      consumer-group: ${spring.application.name}-websocket-consumer # RocketMQ consumer group for WebSocket messages
+    sender-rabbitmq:
+      exchange: ${spring.application.name}-websocket-exchange # RabbitMQ exchange for WebSocket messages
+      queue: ${spring.application.name}-websocket-queue # RabbitMQ queue for WebSocket messages
+    sender-kafka:
+      topic: ${spring.application.name}-websocket # Kafka topic for WebSocket messages
+      consumer-group: ${spring.application.name}-websocket-consumer # Kafka consumer group for WebSocket messages
+  swagger:
+    title: Yudao Rapid Development Platform
+    description: Provides all features for admin backend and user apps
+    version: ${smb.info.version}
+    url: ${smb.web.admin-ui.url}
+    email: giaphd@giaphd.com
+    license: MIT
+    license-url: https://github.com/giapmaster/smb-platform-core/blob/main/LICENSE
+  codegen:
+    base-package: ${smb.info.base-package}
+    db-schemas: ${spring.datasource.dynamic.datasource.master.name}
+    front-type: 20 # Frontend template type, see CodegenFrontTypeEnum
+    vo-type: 10 # VO type, see CodegenVOTypeEnum
+    delete-batch-enable: true # Enable generation of batch delete APIs
+    unit-test-enable: false # Enable generation of unit tests
+  tenant: # Multi-tenant related configuration
+    enable: true
+    ignore-urls:
+      - /jmreport/* # JmReport endpoints cannot carry tenant id
+    ignore-visit-urls:
+      - /admin-api/system/user/profile/**
+      - /admin-api/system/auth/**
+    ignore-tables:
+    ignore-caches:
+      - user_role_ids
+      - permission_menu_ids
+      - oauth_client
+      - notify_template
+      - mail_account
+      - mail_template
+      - sms_template
+      - iot:device
+      - iot:thing_model_list
+  sms-code: # SMS code related configuration
+    expire-times: 10m
+    send-frequency: 1m
+    send-maximum-quantity-per-day: 10
+    begin-code: 9999 # Configured as 9999 for easier testing
+    end-code: 9999 # Configured as 9999 for easier testing
+  trade:
+    order:
+      pay-expire-time: 2h # Payment expiration time
+      receive-expire-time: 14d # Delivery acceptance expiration time
+      comment-expire-time: 7d # Comment expiration time
+      status-sync-to-wxa-enable: true # Whether to sync order status to WeChat mini program
+    express:
+      client: kd_100
+      kd-niao:
+        api-key: cb022f1e-48f1-4c4a-a723-9001ac9676b8
+        business-id: 1809751
+        request-type: 1002 # Free: 1002; Paid: 8001
+      kd100:
+        key: pLXUGAwK5305
+        customer: E77DF18BE109F454A5CD319E44BF5177
+  iot:
+    message-bus:
+      type: redis # Message bus type
+
+debug: false

@@ -1,0 +1,51 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <artifactId>smb-platform</artifactId>
+        <groupId>com.giaphd.core.smb</groupId>
+        <version>${revision}</version>
+        <relativePath>..</relativePath>
+    </parent>
+    <packaging>pom</packaging>
+    <modules>
+        <module>smb-common</module>
+        <module>smb-spring-boot-starter-env</module>
+        <module>smb-spring-boot-starter-mybatis</module>
+        <module>smb-spring-boot-starter-redis</module>
+        <module>smb-spring-boot-starter-web</module>
+        <module>smb-spring-boot-starter-security</module>
+        <module>smb-spring-boot-starter-websocket</module>
+
+        <module>smb-spring-boot-starter-monitor</module>
+        <module>smb-spring-boot-starter-protection</module>
+<!--        <module>smb-spring-boot-starter-config</module>-->
+        <module>smb-spring-boot-starter-job</module>
+        <module>smb-spring-boot-starter-mq</module>
+        <module>smb-spring-boot-starter-rpc</module>
+
+        <module>smb-spring-boot-starter-excel</module>
+        <module>smb-spring-boot-starter-test</module>
+
+        <module>smb-spring-boot-starter-biz-tenant</module>
+        <module>smb-spring-boot-starter-biz-data-permission</module>
+        <module>smb-spring-boot-starter-biz-ip</module>
+    </modules>
+
+    <artifactId>smb-framework</artifactId>
+    <description>
+        This package represents a technical component, with each subpackage representing a component. Each component consists of two parts:
+            1. core package: This package contains the component's core functionality.
+            2. config package: This package contains the Spring-based configuration for the component.
+
+        Technical components are also divided into two categories:
+            1. Framework components: These are extensions of familiar components like MyBatis and Redis.
+            2. Business components: These encapsulate business-related components, such as data dictionaries and operation logs.
+        For business components, the Maven name will contain "biz".
+    </description>
+
+</project>
+
+

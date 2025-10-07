@@ -1,0 +1,6 @@
+﻿com.giaphd.core.smb.framework.datapermission.config.SmbDataPermissionAutoConfiguration
+com.giaphd.core.smb.framework.datapermission.config.SmbDeptDataPermissionAutoConfiguration
+com.giaphd.core.smb.framework.datapermission.config.SmbDataPermissionRpcAutoConfiguration
+
+
+

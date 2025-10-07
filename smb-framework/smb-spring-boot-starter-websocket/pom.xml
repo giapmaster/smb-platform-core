@@ -1,0 +1,73 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <parent>
+        <groupId>com.giaphd.core.smb</groupId>
+        <artifactId>smb-framework</artifactId>
+        <version>${revision}</version>
+    </parent>
+    <modelVersion>4.0.0</modelVersion>
+    <artifactId>smb-spring-boot-starter-websocket</artifactId>
+    <packaging>jar</packaging>
+
+    <name>${project.artifactId}</name>
+    <description>WebSocket framework, supporting multi-node broadcasting</description>
+
+
+    <dependencies>
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-common</artifactId>
+        </dependency>
+
+        <!-- Web Related -->
+        <dependency>
+            <!-- Why does WebSocket depend on Security, rather than Security extending WebSocket?
+                This is because WebSocket has a certain correlation with the currently logged-in user (LoginUser), as detailed in the WebSocketSessionManagerImpl logic.
+                If Security were to extend WebSocket, the encapsulation of the WebSocket component would be fragmented, increasing the complexity of understanding.
+            -->
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-security</artifactId>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
+        <!-- Message queue related dependencies -->
+        <dependency>
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-mq</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.amqp</groupId>
+            <artifactId>spring-rabbit</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.rocketmq</groupId>
+            <artifactId>rocketmq-spring-boot-starter</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- Business components -->
+        <dependency>
+            <!-- Why does this depend on the tenant component? 
+                Because broadcasting to a user type must filter by tenant to avoid sending to other tenants!
+            -->
+            <groupId>com.giaphd.core.smb</groupId>
+            <artifactId>smb-spring-boot-starter-biz-tenant</artifactId>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+</project>
+

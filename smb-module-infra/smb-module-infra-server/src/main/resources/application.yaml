@@ -1,0 +1,174 @@
+﻿spring:
+  application:
+    name: infra-server
+
+  profiles:
+    active: local
+
+  main:
+    allow-circular-references: true # Allow circular dependencies because the project uses a three-layer architecture, so this situation is unavoidable.
+    allow-bean-definition-overriding: true # Allow bean overriding because clients such as Feign may declare duplicate services
+
+  config:
+    import:
+      - optional:classpath:application-${spring.profiles.active}.yaml # Load the "local" configuration
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yaml # Load the "Nacos" configuration
+
+  # Servlet configuration
+  servlet:
+    # File upload configuration
+    multipart:
+      max-file-size: 16MB # Maximum size for a single file
+      max-request-size: 32MB # Set the total upload size limit
+
+  # Jackson settings
+  jackson:
+    serialization:
+      write-dates-as-timestamps: true # Format LocalDateTime values as timestamps
+      write-date-timestamps-as-nanoseconds: false # Do not use the nanosecond format (e.g. 1611460870.401); instead use 1611460870401
+      write-durations-as-timestamps: true # Format Duration values as timestamps
+      fail-on-empty-beans: false # Allow serialization of beans without properties
+
+  # Cache settings
+  cache:
+    type: REDIS
+    redis:
+      time-to-live: 1h # Set the expiration time to one hour
+
+server:
+  port: 48082
+
+logging:
+  file:
+    name: ${user.home}/logs/${spring.application.name}.log # Log file name with absolute path
+
+--- #################### API documentation configuration ####################
+
+springdoc:
+  api-docs:
+    enabled: true # 1. Enable Swagger API metadata
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true # 2.1 Enable the official Swagger UI
+    path: /swagger-ui
+  default-flat-param-object: true # See https://doc.xiaominfo.com/docs/faq/v4/knife4j-parameterobject-flat-param for details
+
+knife4j:
+  enable: true
+  setting:
+    language: en_us
+
+# MyBatis Plus settings
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true # Explicitly set to true even though it is the default
+  global-config:
+    db-config:
+      id-type: NONE # "Smart" mode automatically adapts to AUTO or INPUT based on IdTypeEnvironmentPostProcessor and the datasource type
+      #      id-type: AUTO # Auto-increment IDs for databases such as MySQL that support native increments
+      #      id-type: INPUT # IDs provided by the user, for databases such as Oracle, PostgreSQL, Kingbase, DB2, and H2
+      #      id-type: ASSIGN_ID # Assigned IDs using the Snowflake algorithm by default. For Oracle, PostgreSQL, Kingbase, DB2, and H2, remove the @KeySequence annotation from entities
+      logic-delete-value: 1 # Logical deleted value (defaults to 1)
+      logic-not-delete-value: 0 # Logical not-deleted value (defaults to 0)
+    banner: false # Disable the console banner output
+  type-aliases-package: ${yudao.info.base-package}.dal.dataobject
+  encryptor:
+    password: XDV71a+xqStEA3WH # Encryption and decryption key, generate one at https://www.imaegoo.com/2020/aes-key-generator/
+
+mybatis-plus-join:
+  banner: false # Disable the console banner output
+
+# Spring Data Redis settings
+spring:
+  data:
+    redis:
+      repositories:
+        enabled: false # Repositories are not used, so disable them to speed up startup
+
+# VO conversion (data translation)
+easy-trans:
+  is-enable-global: false # [Disabled by default due to performance overhead] Enables global translation (intercepts every Spring MVC ResponseBody). Disable it for high-performance scenarios or annotate specific endpoints with @IgnoreTrans
+
+--- #################### RPC remote call configuration ####################
+
+--- #################### Message queue configuration ####################
+
+# RocketMQ settings, mapped to RocketMQProperties
+rocketmq:
+  # Producer settings
+  producer:
+    group: ${spring.application.name}_PRODUCER # Producer group
+
+spring:
+  # Kafka settings, mapped to KafkaProperties
+  kafka:
+    # Kafka producer settings
+    producer:
+      acks: 1 # 0 = no ack, 1 = leader ack, all = all leaders and followers ack
+      retries: 3 # Number of retries when sending fails
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer # Serializer for message values
+    # Kafka consumer settings
+    consumer:
+      auto-offset-reset: earliest # Set the consumer group offset to earliest; see https://blog.csdn.net/lishuangzhe7047/article/details/74530417 for details
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: '*'
+    # Kafka consumer listener settings
+    listener:
+      missing-topics-fatal: false # Prevent errors when a listener subscribes to a topic that does not exist
+
+--- #################### Scheduled task configuration ####################
+
+xxl:
+  job:
+    executor:
+      appname: ${spring.application.name} # Executor app name
+      logpath: ${user.home}/logs/xxl-job/${spring.application.name} # Disk path for executor runtime logs
+    accessToken: default_token # Executor communication token
+
+--- #################### Platform-specific configuration ####################
+
+smb:
+  info:
+    version: 1.0.0
+    base-package: com.giaphd.core.smb.module.infra
+  web:
+    admin-ui:
+      url: http://dashboard.giaphd.com # URL of the admin UI
+  xss:
+    enable: false
+    exclude-urls: # The following URLs are only for demonstration; you can remove them if not needed
+      - ${spring.boot.admin.context-path}/** # Ignore Spring Boot Admin requests
+      - ${management.endpoints.web.base-path}/** # Ignore Actuator requests
+  websocket:
+    enable: true # Toggle for WebSocket support
+    path: /infra/ws # Path
+    sender-type: local # Message delivery type: local, redis, rocketmq, kafka, or rabbitmq
+    sender-rocketmq:
+      topic: ${spring.application.name}-websocket # RocketMQ topic for outbound messages
+      consumer-group: ${spring.application.name}-websocket-consumer # RocketMQ consumer group for outbound messages
+    sender-rabbitmq:
+      exchange: ${spring.application.name}-websocket-exchange # RabbitMQ exchange for outbound messages
+      queue: ${spring.application.name}-websocket-queue # RabbitMQ queue for outbound messages
+    sender-kafka:
+      topic: ${spring.application.name}-websocket # Kafka topic for outbound messages
+      consumer-group: ${spring.application.name}-websocket-consumer # Kafka consumer group for outbound messages
+  swagger:
+    title: Management Backend
+    description: Provides all functions managed by administrators
+    version: ${smb.info.version}
+  codegen:
+    base-package: com.giaphd.core.smb
+    db-schemas: ${spring.datasource.dynamic.datasource.master.name}
+    front-type: 20 # Front-end template type; see the CodegenFrontTypeEnum enum
+    vo-type: 10 # VO type; see the CodegenVOTypeEnum enum
+    delete-batch-enable: true # Generate batch delete APIs
+    unit-test-enable: false # Generate unit tests
+  tenant: # Multi-tenant settings
+    enable: true
+    ignore-urls:
+    ignore-tables:
+
+debug: false
+
+

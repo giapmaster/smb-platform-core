@@ -1,0 +1,6 @@
+﻿com.giaphd.core.smb.framework.mq.redis.config.SmbRedisMQProducerAutoConfiguration
+com.giaphd.core.smb.framework.mq.redis.config.SmbRedisMQConsumerAutoConfiguration
+com.giaphd.core.smb.framework.mq.rabbitmq.config.SmbRabbitMQAutoConfiguration
+
+
+

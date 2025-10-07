@@ -1,0 +1,5 @@
+﻿com.giaphd.core.smb.framework.datasource.config.SmbDataSourceAutoConfiguration
+com.giaphd.core.smb.framework.mybatis.config.SmbMybatisAutoConfiguration
+com.giaphd.core.smb.framework.translate.config.SmbTranslateAutoConfiguration
+
+

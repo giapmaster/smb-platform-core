@@ -1,0 +1,250 @@
+server:
+  port: 48080
+
+--- #################### Database Configuration ####################
+spring:
+  autoconfigure:
+    # noinspection SpringBootApplicationYaml
+    exclude:
+      - org.springframework.ai.vectorstore.qdrant.autoconfigure.QdrantVectorStoreAutoConfiguration # Disable the AI module's Qdrant; manage it manually
+      - org.springframework.ai.vectorstore.milvus.autoconfigure.MilvusVectorStoreAutoConfiguration # Disable the AI module's Milvus; manage it manually
+  # Data source settings
+  datasource:
+    druid: # Global configuration for Druid monitoring
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # Configure an allowlist; leave blank to allow all access
+        url-pattern: /druid/*
+        login-username: # Console username and password
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # Record slow SQL statements
+          slow-sql-millis: 100
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # Multiple data source configuration
+      druid: # Global configuration for the Druid connection pool
+        initial-size: 1 # Initial connection count
+        min-idle: 1 # Minimum connection pool size
+        max-active: 20 # Maximum connection pool size
+        max-wait: 60000 # Timeout for obtaining a connection, in milliseconds (1 minute)
+        time-between-eviction-runs-millis: 60000 # Interval for scanning idle connections to close, in milliseconds (1 minute)
+        min-evictable-idle-time-millis: 600000 # Minimum lifetime of a connection in the pool, in milliseconds (10 minutes)
+        max-evictable-idle-time-millis: 1800000 # Maximum lifetime of a connection in the pool, in milliseconds (30 minutes)
+        validation-query: SELECT 1 FROM DUAL # Validation query
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+        pool-prepared-statements: true # Enable the PreparedStatement cache
+        max-pool-prepared-statement-per-connection-size: 20 # Number of cached PreparedStatements per connection
+      primary: master
+      datasource:
+        master:
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # Example connection string for MySQL Connector/J 8.x
+          #          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=true&allowPublicKeyRetrieval=true&useUnicode=true&characterEncoding=UTF-8&serverTimezone=Asia/Shanghai&rewriteBatchedStatements=true # Example connection string for MySQL Connector/J 5.x
+          #          url: jdbc:postgresql://127.0.0.1:5432/ruoyi-vue-pro # Example connection string for PostgreSQL
+          #          url: jdbc:oracle:thin:@127.0.0.1:1521:xe # Example connection string for Oracle
+          #          url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=ruoyi-vue-pro;SelectMethod=cursor;encrypt=false;rewriteBatchedStatements=true;useUnicode=true;characterEncoding=utf-8 # Example connection string for SQL Server
+          #          url: jdbc:dm://127.0.0.1:5236?schema=RUOYI_VUE_PRO # Example connection string for DM
+          #          url: jdbc:kingbase8://127.0.0.1:54321/test  # Example connection string for KingbaseES
+          #          url: jdbc:postgresql://127.0.0.1:5432/postgres # Example connection string for OpenGauss
+          username: root
+          password: 123456
+          #          username: sa # Example connection string for SQL Server
+          #          password: Yudao@2024 # Example connection string for SQL Server
+          #          username: SYSDBA # Example connection string for DM
+          #          password: SYSDBA001 # Example connection string for DM
+          #          username: root # Example connection string for OpenGauss
+          #          password: Yudao@2024 # Example connection string for OpenGauss
+        slave: # Simulated replica; adjust as needed
+          lazy: true # Enable lazy loading to keep startup fast
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true&nullCatalogMeansCurrent=true
+          username: root
+          password: 123456
+#        tdengine: # IoT database (enable only when the IoT module is used)
+#          url: jdbc:TAOS-RS://127.0.0.1:6041/ruoyi_vue_pro
+#          driver-class-name: com.taosdata.jdbc.rs.RestfulDriver
+#          username: root
+#          password: taosdata
+#          druid:
+#            validation-query: SELECT SERVER_STATUS() # SQL used to verify the TDengine datasource
+
+  # Redis settings. The default Redisson configuration is usually sufficient
+  data:
+    redis:
+      host: 127.0.0.1 # Host
+      port: 6379 # Port
+      database: 0 # Database index
+  #    password: dev # Password (recommended in production)
+
+--- #################### Scheduled Task Configuration ####################
+
+xxl:
+  job:
+    enabled: false # Whether to enable the scheduling center; defaults to true
+    admin:
+      addresses: http://127.0.0.1:9090/xxl-job-admin # Base URL of the scheduling center deployment
+
+--- #################### Message Queue Configuration ######################
+
+# RocketMQ settings mapped to RocketMQProperties
+rocketmq:
+  name-server: 127.0.0.1:9876 # RocketMQ Namesrv
+
+spring:
+  # RabbitMQ settings mapped to RabbitProperties
+  rabbitmq:
+    host: 127.0.0.1 # RabbitMQ server host
+    port: 5672 # RabbitMQ server port
+    username: rabbit # RabbitMQ server username
+    password: rabbit # RabbitMQ server password
+  # Kafka settings mapped to KafkaProperties
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092 # Kafka broker list; separate multiple entries with commas
+
+--- #################### Service Protection Configuration ####################
+
+# Lock4j settings
+lock4j:
+  acquire-timeout: 3000 # Timeout for acquiring a distributed lock; default 3000 ms
+  expire: 30000 # Distributed lock expiration; default 30 ms
+
+--- #################### Monitoring Configuration ####################
+
+# Actuator endpoint settings
+management:
+  endpoints:
+    web:
+      base-path: /actuator # Root path of the Actuator APIs. Defaults to /actuator
+      exposure:
+        include: '*' # Endpoints to expose. By default only health and info are enabled. Set * to expose all endpoints.
+
+# Spring Boot Admin settings
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin client settings
+      client:
+        url: http://127.0.0.1:${server.port}/${spring.boot.admin.context-path} # Set the Spring Boot Admin Server host
+        instance:
+          service-host-type: IP # When registering instances, prefer using IP [IP, HOST_NAME, CANONICAL_HOST_NAME]
+      # Spring Boot Admin server settings
+      context-path: /admin # Configure the Spring Boot Admin context path
+
+# Log file configuration
+logging:
+  file:
+    name: ${user.home}/logs/${spring.application.name}.log # Log file name (absolute path)
+  level:
+    # Configure custom MyBatis mapper logging
+    com.giaphd.core.smb.module.bpm.dal.mysql: debug
+    com.giaphd.core.smb.module.infra.dal.mysql: debug
+    com.giaphd.core.smb.module.infra.dal.mysql.logger.ApiErrorLogMapper: INFO # Set ApiErrorLogMapper log level to INFO to avoid duplicate entries with GlobalExceptionHandler
+    com.giaphd.core.smb.module.infra.dal.mysql.job.JobLogMapper: INFO # Set JobLogMapper log level to INFO
+    com.giaphd.core.smb.module.infra.dal.mysql.file.FileConfigMapper: INFO # Set FileConfigMapper log level to INFO
+    com.giaphd.core.smb.module.pay.dal.mysql: debug
+    com.giaphd.core.smb.module.pay.dal.mysql.notify.PayNotifyTaskMapper: INFO # Set PayNotifyTaskMapper log level to INFO
+    com.giaphd.core.smb.module.system.dal.mysql: debug
+    com.giaphd.core.smb.module.system.dal.mysql.sms.SmsChannelMapper: INFO # Set the log level of SmsChannelMapper to INFO
+    com.giaphd.core.smb.module.tool.dal.mysql: debug
+    com.giaphd.core.smb.module.member.dal.mysql: debug
+    com.giaphd.core.smb.module.trade.dal.mysql: debug
+    com.giaphd.core.smb.module.promotion.dal.mysql: debug
+    com.giaphd.core.smb.module.statistics.dal.mysql: debug
+    com.giaphd.core.smb.module.crm.dal.mysql: debug
+    com.giaphd.core.smb.module.erp.dal.mysql: debug
+    com.giaphd.core.smb.module.iot.dal.mysql: debug
+    com.giaphd.core.smb.module.iot.dal.tdengine: DEBUG
+    com.giaphd.core.smb.module.ai.dal.mysql: debug
+    org.springframework.context.support.PostProcessorRegistrationDelegate: ERROR # TODO: temporarily suppress; Spring Boot 3.x still raises some incorrect WARN messages
+
+debug: false
+
+--- #################### WeChat Official Account / Mini Program Configuration ####################
+wx:
+  mp: # Official account configuration (required); see https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md
+#    app-id: wx041349c6f39b268b # Test account (provided by Niu Xiyao)
+#    secret: 5abee519483bc9f8cb37ce280e814bd0
+    app-id: wx5b23ba7a5589ecbb # Test account (self-managed)
+    secret: 2a7b3b20c537e52e74afd395eb85f61f
+#    app-id: wxa69ab825b163be19 # Test account (provided by Kongdy)
+#    secret: bd4f9fab889591b62aeac0d7b8d8b4a0
+    # Storage configuration to share AccessToken across nodes
+    config-storage:
+      type: RedisTemplate # Use RedisTemplate to operate Redis; obtained automatically from Spring
+      key-prefix: wx # Redis key prefix
+      http-client-type: HttpClient # Use HttpClient to call the WeChat platform
+  miniapp: # Mini program configuration (required); see https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-miniapp-spring-boot-starter/README.md
+    #    appid: wx62056c0d5e8db250 # Test account (provided by Niu Xiyao)
+    #    secret: 333ae72f41552af1e998fe1f54e1584a
+#    appid: wx63c280fe3248a3e7 # wenhualian API test account
+#    secret: 6f270509224a7ae1296bbf1c8cb97aed
+    appid: wxc4598c446f8a9cb3 # Test account (provided by Kongdy)
+    secret: 4a1a04e07f6a4a0751b39c3064a92c8b
+#    appid: wx66186af0759f47c9 # Test account (provided by Puhui)
+#    secret: 3218bcbd112cbc614c7264ceb20144ac
+    config-storage:
+      type: RedisTemplate # Use RedisTemplate to operate Redis; obtained automatically from Spring
+      key-prefix: wa # Redis key prefix
+      http-client-type: HttpClient # Use HttpClient to call the WeChat platform
+
+--- #################### SMB Custom Configuration ####################
+
+# SMB-specific settings for project-wide customization
+smb:
+  captcha:
+    enable: false # In the local environment, temporarily disable the captcha to simplify login and other interface testing
+  security:
+    mock-enable: true
+  pay:
+    order-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/order # Payment channel callback URL for payments
+    refund-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/refund # Payment channel callback URL for refunds
+    transfer-notify-url: http://yunai.natapp1.cc/admin-api/pay/notify/transfer # Payment channel callback URL for transfers
+  access-log: # Access log settings
+    enable: false
+  demo: false # Disable demo mode
+  wxa-code:
+    env-version: develop # Mini program version: release="release", trial="trial", development="develop"
+  wxa-subscribe-message:
+    miniprogram-state: developer # Mini program jump type: developer="developer", trial="trial", production="formal"
+  tencent-lbs-key: TVDBZ-TDILD-4ON4B-PFDZA-RNLKH-VVF6E # QQ Map key https://lbs.qq.com/service/staticV2/staticGuide/staticDoc
+
+justauth:
+  enabled: true
+  type:
+    DINGTALK: # DingTalk
+      client-id: dingvrnreaje3yqvzhxg
+      client-secret: i8E6iZyDvZj51JIb0tYsYfVQYOks9Cq1lgryEjFRqC79P3iJcrxEwT6Qk2QvLrLI
+      ignore-check-redirect-uri: true
+    WECHAT_ENTERPRISE: # WeCom (Enterprise WeChat)
+      client-id: wwd411c69a39ad2e54
+      client-secret: 1wTb7hYxnpT2TUbIeHGXGo7T0odav1ic10mLdyyATOw
+      agent-id: 1000004
+      ignore-check-redirect-uri: true
+    # noinspection SpringBootApplicationYaml
+    WECHAT_MINI_PROGRAM: # WeChat mini program
+      client-id: ${wx.miniapp.appid}
+      client-secret: ${wx.miniapp.secret}
+      ignore-check-redirect-uri: true
+      ignore-check-state: true # The mini program flow does not use the state parameter, so skip validation
+    WECHAT_MP: # WeChat official account
+      client-id: ${wx.mp.app-id}
+      client-secret: ${wx.mp.secret}
+      ignore-check-redirect-uri: true
+  cache:
+    type: REDIS
+    prefix: 'social_auth_state:' # Cache prefix (Redis only); default JUSTAUTH::STATE::
+    timeout: 24h # Expiration time (Redis only); default 3 minutes
+
+--- #################### IoT Configuration TODO: review again ####################
+pf4j:
+#  pluginsDir: /tmp/
+  pluginsDir: ../plugins
+
+

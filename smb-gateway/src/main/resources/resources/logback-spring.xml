@@ -1,0 +1,56 @@
+<configuration>
+    <!-- Based on org/springframework/boot/logging/logback/defaults.xml configuration, optimize CONSOLE_LOG_PATTERN and FILE_LOG_PATTERN -->
+    <!-- Format output: %d is date, %thread is thread name, %-5level: level left-aligned width 5, %msg: message, %n is newline -->
+    <!-- CONSOLE_LOG_PATTERN compared to FILE_LOG_PATTERN adds highlight, cyan for coloring -->
+    <property name="CONSOLE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{50}:%L) - %msg%n"/>
+    <property name="FILE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n"/>
+
+    <!-- Console Appender -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">　　　　　
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${CONSOLE_LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <!-- File Appender -->
+    <!-- Written with reference to Spring Boot's file-appender.xml -->
+    <appender name="FILE"  class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
+            <pattern>${FILE_LOG_PATTERN}</pattern>
+        </encoder>
+        <!-- Log file name -->
+        <file>${LOG_FILE}</file>
+        <!-- Rolling policy: create log files based on [daily + size] -->
+        <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log</fileNamePattern> <!-- Output file name for log files -->
+            <maxHistory>30</maxHistory> <!-- Number of days to retain log files -->
+            <maxFileSize>10MB</maxFileSize> <!-- Maximum file size before rolling -->
+        </rollingPolicy>
+    </appender>
+    <!-- Async logging to improve performance -->
+    <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>0</discardingThreshold> <!-- Do not drop logs. By default, if 80% of the queue is full, TRACE/DEBUG/INFO may be dropped -->
+        <queueSize>512</queueSize> <!-- Increase default queue depth; this affects performance. Default is 256 -->
+        <appender-ref ref="FILE"/>
+    </appender>
+
+    <!-- SkyWalking Appender: GRPC log collection to integrate with log center -->
+    <!--
+    <appender name="SKYWALKING" class="org.apache.skywalking.apm.toolkit.log.logback.v1.x.log.GRPCLogClientAppender">
+        <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
+            <layout class="org.apache.skywalking.apm.toolkit.log.logback.v1.x.TraceIdPatternLogbackLayout">
+                <pattern>[%tid] ${FILE_LOG_PATTERN}</pattern>
+            </layout>
+        </encoder>
+    </appender>
+    -->
+
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+        <!-- In local environment, if you don't want FILE logging, comment out the following line -->
+        <appender-ref ref="ASYNC"/>
+        <!-- If you want to integrate with SkyWalking log service, uncomment the following line -->
+        <!-- <appender-ref ref="SKYWALKING"/> -->
+    </root>
+
+</configuration>

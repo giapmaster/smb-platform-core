@@ -1,0 +1,14 @@
+--- #################### Registration Center + Configuration Center Settings ####################
+
+spring:
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos server address
+      username: # Nacos username
+      password: # Nacos password
+      discovery: # [Config Center] configuration
+        namespace: dev # Namespace. Using dev environment here
+        group: DEFAULT_GROUP # Nacos configuration group, defaults to DEFAULT_GROUP
+      config: # [Registration Center] configuration
+        namespace: dev # Namespace. Using dev environment here
+        group: DEFAULT_GROUP # Nacos configuration group, defaults to DEFAULT_GROUP

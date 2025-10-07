@@ -1,0 +1,190 @@
+--- #################### Registry and configuration center settings ####################
+
+spring:
+  cloud:
+    nacos:
+      server-addr: 127.0.0.1:8848 # Nacos server address
+      username: # Nacos username
+      password: # Nacos password
+      discovery: # Configuration center settings
+        namespace: dev # Namespace (using the dev environment)
+        group: DEFAULT_GROUP # Nacos configuration group (defaults to DEFAULT_GROUP)
+        metadata:
+          version: 1.0.0 # Service instance version for gray releases
+      config: # Registry settings
+        namespace: dev # Namespace (using the dev environment)
+        group: DEFAULT_GROUP # Nacos configuration group (defaults to DEFAULT_GROUP)
+
+--- #################### Database settings ####################
+spring:
+  # Datasource settings
+  autoconfigure:
+    exclude:
+  datasource:
+    druid: # Druid monitoring settings
+      web-stat-filter:
+        enabled: true
+      stat-view-servlet:
+        enabled: true
+        allow: # Whitelist; leave blank to allow any host
+        url-pattern: /druid/*
+        login-username: # Management console username and password
+        login-password:
+      filter:
+        stat:
+          enabled: true
+          log-slow-sql: true # Record slow SQL
+          slow-sql-millis: 100 # Slow SQL threshold in milliseconds
+          merge-sql: true
+        wall:
+          config:
+            multi-statement-allow: true
+    dynamic: # Multiple datasource settings
+      druid: # Druid connection pool settings
+        initial-size: 5 # Initial connections
+        min-idle: 10 # Minimum pool size
+        max-active: 20 # Maximum pool size
+        max-wait: 60000 # Connection wait timeout in milliseconds (1 minute)
+        time-between-eviction-runs-millis: 60000 # Interval in milliseconds between idle connection validation (1 minute)
+        min-evictable-idle-time-millis: 600000 # Minimum idle lifetime in milliseconds (10 minutes)
+        max-evictable-idle-time-millis: 1800000 # Maximum idle lifetime in milliseconds (30 minutes)
+        validation-query: SELECT 1 FROM DUAL # Connection validation query
+        test-while-idle: true
+        test-on-borrow: false
+        test-on-return: false
+        pool-prepared-statements: true # Enable PreparedStatement caching
+        max-pool-prepared-statement-per-connection-size: 20 # PreparedStatements cached per connection
+      primary: master
+      datasource:
+        master:
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # Example configuration for MySQL Connector/J 8.x
+          username: root
+          password: 123456
+        slave: # Simulated replica, adjust as needed
+          lazy: true # Lazy initialization to speed up startup
+          url: jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true # Example configuration for MySQL Connector/J 8.x
+          username: root
+          password: 123456
+
+  # Redis settings; the Redisson defaults are usually sufficient
+  data:
+    redis:
+      host: 400-infra.server.giaphd.com # Host
+      port: 6379 # Port
+      database: 1 # Database index
+#      password: 123456 # Password (enable in production)
+
+--- #################### Message queue settings ####################
+
+# RocketMQ settings, mapped to RocketMQProperties
+rocketmq:
+  name-server: 127.0.0.1:9876 # RocketMQ NameServer
+
+spring:
+  # RabbitMQ settings, mapped to RabbitProperties
+  rabbitmq:
+    host: 127.0.0.1 # RabbitMQ host
+    port: 5672 # RabbitMQ port
+    username: guest # RabbitMQ username
+    password: guest # RabbitMQ password
+  # Kafka settings, mapped to KafkaProperties
+  kafka:
+    bootstrap-servers: 127.0.0.1:9092 # Kafka broker list (comma-separated)
+
+--- #################### Scheduled task settings ####################
+xxl:
+  job:
+    admin:
+      addresses: http://127.0.0.1:9090/xxl-job-admin # URL of the scheduling center
+
+--- #################### Service reliability settings ####################
+
+# Lock4j settings
+lock4j:
+  acquire-timeout: 3000 # Distributed lock acquisition timeout in milliseconds (default 3000)
+  expire: 30000 # Distributed lock expiration in milliseconds (default 30 milliseconds)
+
+--- #################### Monitoring settings ####################
+
+# Actuator endpoint settings
+management:
+  endpoints:
+    web:
+      base-path: /actuator # Base path for Actuator APIs (default /actuator)
+      exposure:
+        include: '*' # Expose all endpoints (default exposes only health and info)
+
+# Spring Boot Admin settings
+spring:
+  boot:
+    admin:
+      # Spring Boot Admin client settings
+      client:
+        instance:
+          service-host-type: IP # Prefer IP when registering instances [IP, HOST_NAME, CANONICAL_HOST_NAME]
+      # Spring Boot Admin server settings
+      context-path: /admin # Spring Boot Admin server context path
+
+# Logging configuration
+logging:
+  file:
+    name: ${user.home}/logs/${spring.application.name}.log # Log file name with absolute path
+
+--- #################### WeChat public account and mini program settings ####################
+wx:
+  mp: # Official account configuration (required); see https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-mp-spring-boot-starter/README.md
+    #    app-id: wx041349c6f39b268b
+    #    secret: 5abee519483bc9f8cb37ce280e814bd0 # Test account secret
+    app-id: wx5b23ba7a5589ecbb # Test account
+    secret: 2a7b3b20c537e52e74afd395eb85f61f # Test account secret
+    # Storage configuration to share AccessToken across nodes
+    config-storage:
+      type: RedisTemplate # Use RedisTemplate (auto-wired from Spring)
+      key-prefix: wx # Redis key prefix
+      http-client-type: HttpClient # Use HttpClient to call the WeChat platform
+  miniapp: # Mini program configuration (required); see https://github.com/Wechat-Group/WxJava/blob/develop/spring-boot-starters/wx-java-miniapp-spring-boot-starter/README.md
+    #    appid: wx62056c0d5e8db250
+    #    secret: 333ae72f41552af1e998fe1f54e1584a # Test app secret
+    appid: wx63c280fe3248a3e7 # Wenhua Lian interface test account
+    secret: 6f270509224a7ae1296bbf1c8cb97aed
+    config-storage:
+      type: RedisTemplate # Use RedisTemplate (auto-wired from Spring)
+      key-prefix: wa # Redis key prefix
+      http-client-type: HttpClient # Use HttpClient to call the WeChat platform
+
+--- #################### Platform-specific settings ####################
+
+# Platform custom settings for this project
+smb:
+  demo: true # Enable demo mode
+
+justauth:
+  enabled: true
+  type:
+    DINGTALK: # DingTalk
+      client-id: dingvrnreaje3yqvzhxg
+      client-secret: i8E6iZyDvZj51JIb0tYsYfVQYOks9Cq1lgryEjFRqC79P3iJcrxEwT6Qk2QvLrLI
+      ignore-check-redirect-uri: true
+    WECHAT_ENTERPRISE: # WeCom
+      client-id: wwd411c69a39ad2e54
+      client-secret: 1wTb7hYxnpT2TUbIeHGXGo7T0odav1ic10mLdyyATOw
+      agent-id: 1000004
+      ignore-check-redirect-uri: true
+    # noinspection SpringBootApplicationYaml
+    WECHAT_MINI_PROGRAM: # WeChat mini program
+      client-id: ${wx.miniapp.appid}
+      client-secret: ${wx.miniapp.secret}
+      ignore-check-redirect-uri: true
+      ignore-check-state: true # WeChat mini program does not use state, so skip validation
+    WECHAT_MP: # WeChat official account
+      client-id: ${wx.mp.app-id}
+      client-secret: ${wx.mp.secret}
+      ignore-check-redirect-uri: true
+  cache:
+    type: REDIS
+    prefix: 'social_auth_state:' # Cache prefix (Redis only); default is JUSTAUTH::STATE::
+    timeout: 24h # Expiration (Redis only); default is 3 minutes
+
+
+
+
